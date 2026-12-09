@@ -73,7 +73,35 @@ Results apply to the 11 documented scenarios tested throughout the lab's develop
 
 ## 8. Validation limitations
 
-- Offboarding removes only the configured security group.
+- Offboarding is limited to direct memberships in the four approved managed security groups.
 - Cloud session revocation is not currently implemented.
 - Successful synchronization requests require separate cloud state verification.
 - Testing was performed in a personal, non-production lab.
+
+## 9. December 2026 regression testing
+
+| ID | Scenario | Result |
+| --- | --- | --- |
+| GM-01 | IT provisioning and offboarding recovery | Passed |
+| GM-02 | Helpdesk lifecycle compatibility | Passed |
+| GM-03 | Finance lifecycle | Passed in AD |
+| GM-04 | HR lifecycle | Passed in AD |
+| GM-05 | Four simultaneous managed memberships | Passed in AD |
+| GM-06 | Repeated offboarding and idempotency | Passed |
+
+All six Jenkins regression scenarios completed successfully.
+
+Independent AD verification confirmed that all five test accounts
+were disabled, located in the Disabled Users OU and retained no
+direct group memberships.
+
+Cloud account disablement and managed membership removal were
+independently verified for IT and Helpdesk.
+
+Final cloud verification for Finance, HR and the multi-group
+account remains pending confirmation.
+
+See the [December 2026 remediation record](maintenance/2026-12-09-multi-group-offboarding.md).
+
+These regression results are separate from the historical
+11-scenario validation summary.

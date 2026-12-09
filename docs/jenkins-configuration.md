@@ -88,7 +88,7 @@ Concurrent builds are disabled.
 
 set "AD_SOURCE_OU=OU=Users,OU=JenkinsAutomation,DC=lab,DC=example,DC=com"
 set "AD_DISABLED_OU=OU=Disabled Users,OU=JenkinsAutomation,DC=lab,DC=example,DC=com"
-set "AD_OFFBOARD_GROUP=GG_Helpdesk_Users"
+set "AD_OFFBOARD_GROUPS=GG_IT_Users,GG_Helpdesk_Users,GG_Finance_Users,GG_HR_Users"
 set "ENTRA_SYNC_SERVER=aadconnect01.lab.example.com"
 
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\IAM-Lab\Scripts\Offboarding\Invoke-ADUserOffboarding.ps1"
@@ -145,7 +145,7 @@ The standalone job allows authorized operators to request synchronization on dem
 
 ## 8. Operational limitations
 
-- Offboarding removes only the configured security group.
+- Offboarding removes direct memberships from the four approved managed security groups. Unmanaged memberships are preserved and reported.
 - Synchronization request success does not guarantee successful cloud export.
 - Cloud account verification remains a separate operation.
 - Provisioning failures may require inspection of partially completed AD changes before retrying.

@@ -13,7 +13,7 @@ try {
     # Lab configuration
     $SourceOU   = $env:AD_SOURCE_OU
     $TargetOU   = $env:AD_DISABLED_OU
-    $GroupName  = $env:AD_OFFBOARD_GROUP
+    $GroupConfig = $env:AD_OFFBOARD_GROUPS
     $SyncServer = $env:ENTRA_SYNC_SERVER
 
     # Shared synchronization script
@@ -33,7 +33,7 @@ try {
 
     # Validate environment configuration
     if (-not $SourceOU -or -not $TargetOU -or
-        -not $GroupName -or -not $SyncServer) {
+        -not $GroupConfig -or -not $SyncServer) {
         throw 'Required environment configuration is missing.'
     }
 
@@ -45,7 +45,36 @@ try {
 
     # Validate destination OU and security group
     Get-ADOrganizationalUnit -Identity $TargetOU | Out-Null
-    $Group = Get-ADGroup -Identity $GroupName
+    $ApprovedGroups = @(
+        'GG_IT_Users',
+        'GG_Helpdesk_Users',
+        'GG_Finance_Users',
+        'GG_HR_Users'
+    )
+
+    $ConfiguredGroups = @(
+        $GroupConfig -split ',' |
+            ForEach-Object { $_.Trim() }
+    )
+
+    if ($ConfiguredGroups.Count -ne $ApprovedGroups.Count -or
+        @($ApprovedGroups | Where-Object {
+            $_ -notin $ConfiguredGroups
+        }).Count -ne 0) {
+        throw 'Invalid managed security group configuration.'
+    }
+
+    $ManagedGroups = @(
+        foreach ($GroupName in $ApprovedGroups) {
+            $Group = Get-ADGroup -Identity $GroupName
+
+            if ($Group.GroupCategory -ne 'Security') {
+                throw "Not a security group: $GroupName"
+            }
+
+            $Group
+        }
+    )
 
     # Locate user within the managed Users OU
     $User = Get-ADUser `
@@ -82,17 +111,19 @@ try {
         Write-Host 'Account already disabled.'
     }
 
-    # Remove managed security group membership
-    if ($User.MemberOf -contains $Group.DistinguishedName) {
-        Remove-ADGroupMember `
-            -Identity $Group `
-            -Members $User `
-            -Confirm:$false
+    # Remove all applicable managed security group memberships
+    foreach ($Group in $ManagedGroups) {
+        if ($User.MemberOf -contains $Group.DistinguishedName) {
+            Remove-ADGroupMember `
+                -Identity $Group `
+                -Members $User `
+                -Confirm:$false
 
-        Write-Host "Removed from group: $GroupName"
-    }
-    else {
-        Write-Host "Not a member of $GroupName - skipping."
+            Write-Host "Removed from group: $($Group.Name)"
+        }
+        else {
+            Write-Host "Not a member of $($Group.Name) - skipping."
+        }
     }
 
     # Move user to Disabled Users OU
@@ -119,8 +150,20 @@ try {
         throw 'Verification failed: Account is still enabled.'
     }
 
-    if ($FinalUser.MemberOf -contains $Group.DistinguishedName) {
-        throw 'Verification failed: Group membership remains.'
+    $RemainingManagedGroups = @(
+        $ManagedGroups | Where-Object {
+            $FinalUser.MemberOf -contains $_.DistinguishedName
+        }
+    )
+
+    if ($RemainingManagedGroups.Count -gt 0) {
+        throw "Verification failed. Managed memberships remain: $($RemainingManagedGroups.Name -join ', ')"
+    }
+
+    Write-Host 'All managed direct group memberships verified as removed.'
+
+    if ($FinalUser.MemberOf) {
+        Write-Warning "Unmanaged direct memberships remain: $($FinalUser.MemberOf -join '; ')"
     }
 
     Write-Host 'On-premises AD verification successful.'
