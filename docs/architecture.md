@@ -42,7 +42,10 @@ JenkinsAutomation
 ├── Users
 ├── Disabled Users
 └── Groups
-    └── GG_Helpdesk_Users (security group)
+    ├── GG_IT_Users
+    ├── GG_Helpdesk_Users
+    ├── GG_Finance_Users
+    └── GG_HR_Users
 ```
 
 - **Users:** Managed test user accounts.
@@ -58,12 +61,12 @@ Both the Users and Disabled Users OUs are included in Entra Connect synchronizat
 3. Entra Connect synchronizes the in-scope identity to Microsoft Entra ID.
 4. The operator verifies the resulting on-premises and cloud account state.
 
-The November 2026 regression test confirmed account creation and group membership, but identified a discrepancy between the requested and observed group. Exact parameter-to-group mapping remains a follow-up validation item.
+The November 2026 regression test confirmed account creation and group membership, but identified a discrepancy between the requested and observed group. December 2026 regression testing verified correct AD group assignment for all four managed groups. The historical discrepancy was not reproduced.
 
 ## 6. Identity offboarding workflow
 
 1. The operator supplies the target test username to the Jenkins offboarding job.
-2. PowerShell disables the account, removes managed security group access and moves the account to the Disabled Users OU.
+2. PowerShell disables the account, removes direct memberships from all four approved managed security groups and moves the account to the Disabled Users OU.
 3. The workflow validates the resulting AD account state and reports critical failures to Jenkins.
 4. Jenkins uses Kerberos-authenticated PowerShell remoting (WinRM) to request a delta synchronization on AADCONNECT01.
 5. Entra Connect propagates the on-premises changes to Microsoft Entra ID.
