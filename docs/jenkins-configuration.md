@@ -62,7 +62,7 @@ Available security groups:
 ```batch
 @echo off
 
-set "AD_UPN_SUFFIX=example.com"
+set "AD_UPN_SUFFIX=lab.example.com"
 set "AD_TARGET_OU=OU=Users,OU=JenkinsAutomation,DC=lab,DC=example,DC=com"
 set "ENTRA_SYNC_SERVER=aadconnect01.lab.example.com"
 
@@ -70,6 +70,14 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\IAM-Lab\Scripts\Prov
 
 exit /b %ERRORLEVEL%
 ```
+
+### December 2026 naming update
+
+The deployed create-user script was revised and the job suffix was switched to the isolated lab namespace shown above. Employee UPN and mail are derived from lower-case normalized given and family names, independently of the unique AD username. Existing legacy test identifiers remain supported for already-created users. The pilot verified AD account creation, managed group membership, the delta sync request and the enabled synchronized cloud account.
+
+- The current deployed script retains the original local filename; the repository's original script is kept for historical context.
+- The [sanitized naming reference](../scripts/provisioning/New-ADTestUser-NamingExample.ps1) illustrates the new workflow; it is not a tested byte-for-byte copy of the deployed revision. Replace illustrative namespace/OU values only in an authorized isolated environment and re-test before deployment.
+- The [remediation case study](identity-governance-remediation.md) documents observed results and limitations.
 
 ## 4. User offboarding
 
@@ -149,3 +157,4 @@ The standalone job allows authorized operators to request synchronization on dem
 - Synchronization request success does not guarantee successful cloud export.
 - Cloud account verification remains a separate operation.
 - Provisioning failures may require inspection of partially completed AD changes before retrying.
+
