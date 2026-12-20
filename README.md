@@ -6,6 +6,10 @@ A personal IAM engineering lab demonstrating automated identity provisioning and
 
 **Project status:** Operational and tested.
 
+## December 2026 milestone — Identity governance and naming remediation
+
+Standardized the dedicated lab namespace for all **25 existing synthetic identities**, migrated **five cloud-only workforce users to AD authority** while retaining their original Entra objects, and validated the revised naming workflow with one new Jenkins provisioning pilot. The separate organizational identity remained cloud-only. See the [remediation case study](docs/identity-governance-remediation.md) and [cloud-to-hybrid migration](docs/cloud-to-hybrid-migration.md) for evidence and validation limitations.
+
 ## Architecture
 
 ```mermaid
@@ -41,6 +45,8 @@ Windows Server 2022 · Active Directory · Microsoft Entra ID · Entra Connect �
 | [Jenkins configuration](docs/jenkins-configuration.md) | Job configuration and credential bindings |
 | [Testing and validation](docs/testing-and-validation.md) | Functional, negative and security testing |
 | [Operational runbook](docs/operational-runbook.md) | Operations, troubleshooting and maintenance |
+| [Identity governance remediation](docs/identity-governance-remediation.md) | Namespace standards, identity conflict review, reconciliation and naming pilot |
+| [Cloud-to-hybrid migration](docs/cloud-to-hybrid-migration.md) | Controlled migration retaining existing Entra identities |
 | [Maintenance record](docs/maintenance/2026-11-19-hybrid-identity-lab.md) | Infrastructure maintenance and troubleshooting |
 
 ## Testing results
@@ -66,12 +72,15 @@ Results apply to the documented scenarios tested throughout the lab's developmen
 
 ## Current limitations
 
-- Offboarding removes only the configured security group.
+- Offboarding removes direct memberships in the four approved managed security groups; unmanaged memberships are reported.
 - Cloud account verification is performed manually.
 - Jenkins executes locally deployed scripts.
 - Disaster recovery testing remains planned.
 
 ## Engineering roadmap
+
+- **Next phase: Enterprise Workforce Provisioning** — controlled synthetic employee import, role mappings, collision checks and auditable bulk provisioning.
+- Rehire lifecycle automation and administrative/emergency-access hardening (separate planned work).
 
 - Automated GitHub script retrieval through Jenkins.
 - Microsoft Graph integration.
@@ -85,3 +94,4 @@ Results apply to the documented scenarios tested throughout the lab's developmen
 **Christian Liberté**
 
 Identity & Access Management Specialist | SC-300 | Security+
+
